@@ -1,0 +1,53 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, classification_report
+
+# Sample restaurant review dataset
+data = {
+    'review': [
+        "The food was absolutely wonderful, fresh and delicious",
+        "Terrible service, we waited for an hour!",
+        "Not bad, average taste but could be better",
+        "Amazing experience, the staff was very friendly",
+        "The pizza was cold and tasteless",
+        "Great value for money, I’ll come again",
+        "Horrible hygiene, never going back",
+        "Pretty decent place, nice ambiance"
+    ],
+    'sentiment': [
+        "positive", "negative", "neutral", "positive", 
+        "negative", "positive", "negative", "neutral"
+    ]
+}
+
+# Create DataFrame
+df = pd.DataFrame(data)
+
+# Features and labels
+X = df['review']
+y = df['sentiment']
+
+# Convert text into numerical features
+vectorizer = TfidfVectorizer(stop_words='english')
+X_vec = vectorizer.fit_transform(X)
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(X_vec, y, test_size=0.3, random_state=42)
+
+# Train Naive Bayes classifier
+model = MultinomialNB()
+model.fit(X_train, y_train)
+
+# Predictions
+y_pred = model.predict(X_test)
+
+# Evaluation
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+# Test with a new review
+new_review = ["The biryani was tasty but service was slow"]
+new_review_vec = vectorizer.transform(new_review)
+print("\nNew Review Prediction:", model.predict(new_review_vec)[0])
